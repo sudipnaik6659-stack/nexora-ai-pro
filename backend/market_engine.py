@@ -108,6 +108,17 @@ def full_analysis(symbol, tf="5m"):
         sig, sl, t1, t2 = "WAIT / प्रतीक्षा करा 🟡", round(price - atr, 2), round(price + atr, 2), round(price + atr*1.5, 2)
     qty = max(1, int(1000 / max(abs(price - sl), 0.5)))
     reasons = [f"🛡️ SAFETY: LOW RISK 🟢", f"🟢 ENTRY: ₹{price} | 🔴 SL: ₹{sl}", f"🎯 T1: ₹{t1} | 🚀 T2: ₹{t2}", f"📦 SAFE QTY: {qty} शेअर्स", "📰 ताज्या बातम्या (LIVE NEWS):"] + news
+
+    # 5-Min & 10-Min Predictive Price Forecast (Momentum + Slope Projection)
+    recent = [c["close"] for c in candles[-10:]]
+    slope = (recent[-1] - recent[0]) / max(1, len(recent) - 1)
+    pred_5m = round(price + (slope * 1.2) + (atr * 0.25 if bull > bear else -atr * 0.25 if bear > bull else 0), 2)
+    pred_10m = round(price + (slope * 2.2) + (atr * 0.45 if bull > bear else -atr * 0.45 if bear > bull else 0), 2)
+    dir_5m = "वर जाणार (UP) 📈" if pred_5m > price else "खाली जाणार (DOWN) 📉"
+    dir_10m = "वर जाणार (UP) 📈" if pred_10m > price else "खाली जाणार (DOWN) 📉"
+    reasons.insert(0, f"⏱️ पुढील 5 मिनिटांत: {dir_5m} → अंदाजित भाव ₹{pred_5m}")
+    reasons.insert(1, f"⏳ पुढील 10 मिनिटांत: {dir_10m} → अंदाजित भाव ₹{pred_10m}")
+
     wins = sum(1 for i in range(10, len(candles)-1) if candles[i]["close"] > candles[i-1]["close"] and candles[i+1]["close"] > candles[i]["close"])
     losses = sum(1 for i in range(10, len(candles)-1) if candles[i]["close"] > candles[i-1]["close"] and candles[i+1]["close"] <= candles[i]["close"])
     tot = wins + losses
