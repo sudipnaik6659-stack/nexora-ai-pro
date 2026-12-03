@@ -1,4 +1,5 @@
 from flask import Flask, jsonify, request, send_from_directory
+from concurrent.futures import ThreadPoolExecutor
 import sqlite3, os
 from db import init_db, DB_PATH
 from market_engine import get_candles, full_analysis
@@ -15,6 +16,13 @@ def index(): return send_from_directory(FRONTEND_DIR, "index.html")
 @app.route("/app.js")
 def js(): return send_from_directory(FRONTEND_DIR, "app.js")
 
+def fetch_one_watch(it):
+    c = get_candles(it["symbol"], "5m", "1d") or get_candles(it["symbol"], "1d", "5d")
+    curr = c[-1]["close"] if c else 0.0
+    prev = c[-2]["close"] if len(c) >= 2 else curr
+    chg = round(((curr - prev) / prev) * 100, 2) if prev else 0.0
+    return {"symbol": it["symbol"], "name": it["name"], "type": it["type"], "price": curr, "change": chg}
+
 @app.route("/api/watchlist")
 def watchlist():
     symbols = [
@@ -27,13 +35,8 @@ def watchlist():
         {"symbol": "ETH-USD", "name": "Ethereum", "type": "Crypto"},
         {"symbol": "USDINR=X", "name": "USD / INR", "type": "Forex"}
     ]
-    out = []
-    for it in symbols:
-        c = get_candles(it["symbol"], "5m", "1d") or get_candles(it["symbol"], "1d", "5d")
-        curr = c[-1]["close"] if c else 0.0
-        prev = c[-2]["close"] if len(c) >= 2 else curr
-        chg = round(((curr - prev) / prev) * 100, 2) if prev else 0.0
-        out.append({"symbol": it["symbol"], "name": it["name"], "type": it["type"], "price": curr, "change": chg})
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        out = list(ex.map(fetch_one_watch, symbols))
     return jsonify(out)
 
 @app.route("/api/analyze/<path:symbol>")
