@@ -7,7 +7,9 @@ from market_engine import get_candles, full_analysis
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FRONTEND_DIR = os.path.join(BASE_DIR, "frontend")
 
+import time
 app = Flask(__name__)
+CACHE = {}
 init_db()
 
 @app.route("/")
@@ -25,6 +27,7 @@ def fetch_one_watch(it):
 
 @app.route("/api/watchlist")
 def watchlist():
+    if 'w' in CACHE and time.time() - CACHE['w'][0] < 20: return jsonify(CACHE['w'][1])
     symbols = [
         {"symbol": "^NSEI", "name": "NIFTY 50", "type": "Index"},
         {"symbol": "^BSESN", "name": "SENSEX", "type": "Index"},
@@ -37,6 +40,7 @@ def watchlist():
     ]
     with ThreadPoolExecutor(max_workers=8) as ex:
         out = list(ex.map(fetch_one_watch, symbols))
+    CACHE['w'] = (time.time(), out)
     return jsonify(out)
 
 @app.route("/api/analyze/<path:symbol>")
