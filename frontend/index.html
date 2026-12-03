@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXORA AI LIVE</title>
+<style>
+*{box-sizing:border-box}body{background:#090e1a;color:#f8fafc;font-family:system-ui,sans-serif;margin:0;padding:10px 10px 75px}
+.hdr{display:flex;justify-content:space-between;align-items:center;padding:8px 4px;border-bottom:1px solid #1e293b;position:sticky;top:0;background:#090e1a;z-index:10}
+.bal{background:#064e3b;color:#34d399;padding:5px 12px;border-radius:20px;font-weight:700;font-size:14px}
+.tab{display:none}.tab.active{display:block}
+.card{background:#111827;border:1px solid #1f2937;border-radius:14px;padding:14px;margin-top:12px}
+.sbar{display:flex;gap:8px}.sbar input{flex:1;background:#1f2937;border:1px solid #374151;color:#fff;padding:10px;border-radius:8px}
+.sbar button{background:#2563eb;color:#fff;border:none;padding:0 16px;border-radius:8px;font-weight:700}
+.wcard{display:flex;justify-content:space-between;align-items:center;background:#111827;border:1px solid #1f2937;padding:12px;border-radius:12px;margin-top:10px;cursor:pointer}
+.tfs{display:flex;gap:6px;margin:10px 0}.tf-btn{flex:1;padding:8px;background:#1f2937;border:none;color:#cbd5e1;border-radius:8px;font-weight:700}
+.tf-btn.active{background:#2563eb;color:#fff}
+canvas{width:100%;height:210px;background:#070b14;border-radius:10px;border:1px solid #1e293b}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.stat{background:#0b1120;padding:10px;border-radius:10px;border:1px solid #1e293b}
+.lbl{font-size:11px;color:#94a3b8}.num{font-size:14px;font-weight:700;margin-top:3px}
+.row{display:flex;gap:8px;margin-top:12px}.btn{flex:1;padding:12px;border:none;border-radius:10px;font-weight:800;font-size:15px;color:#fff}
+.buy{background:#10b981}.sell{background:#ef4444}
+select,input[type=number],input[type=text]{width:100%;background:#1f2937;border:1px solid #374151;color:#fff;padding:10px;border-radius:8px;margin-top:8px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#0f172a;border-top:1px solid #1e293b;display:flex;padding:6px 0}
+.nbtn{flex:1;background:none;border:none;color:#94a3b8;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.nbtn.active{color:#38bdf8;font-weight:700}.nbtn span{font-size:18px}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <div style="font-weight:800;color:#38bdf8;font-size:18px">● NEXORA LIVE</div>
+  <div class="bal" id="wBal">₹1,00,000</div>
+</div>
+
+<div id="t-0" class="tab active">
+  <div class="card"><div class="sbar"><input id="sInp" placeholder="उदा. SBIN.NS, TATAMOTORS.NS, BTC-USD"><button onclick="searchSym()">Search</button></div>
+  <div style="color:#34d399;font-size:12px;margin-top:8px">● Live Auto-Refresh Active (Every 8s)</div></div>
+  <div id="wList"></div>
+</div>
+
+<div id="t-1" class="tab">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div><div id="cSym" style="color:#94a3b8;font-size:13px">RELIANCE.NS (5m)</div><div id="cPrice" style="font-size:24px;font-weight:800">-</div></div>
+      <div id="cPat" class="stat" style="color:#fbbf24;font-size:12px">-</div>
+    </div>
+    <div class="tfs">
+      <button class="tf-btn" onclick="setTf('1m',this)">1m</button>
+      <button class="tf-btn active" onclick="setTf('5m',this)">5m</button>
+      <button class="tf-btn" onclick="setTf('15m',this)">15m</button>
+      <button class="tf-btn" onclick="setTf('1D',this)">1D</button>
+    </div>
+    <canvas id="chart"></canvas>
+    <div class="g2">
+      <div class="stat"><div class="lbl">RSI (14) / Stoch</div><div class="num" id="iRsi">-</div></div>
+      <div class="stat"><div class="lbl">MACD / VWAP</div><div class="num" id="iMacd">-</div></div>
+      <div class="stat"><div class="lbl">20 / 50 EMA</div><div class="num" id="iEma">-</div></div>
+      <div class="stat"><div class="lbl">Support / Res</div><div class="num" id="iSr">-</div></div>
+    </div>
+    <div class="row"><button class="btn buy" onclick="trade('BUY')">BUY</button><button class="btn sell" onclick="trade('SELL')">SELL</button></div>
+  </div>
+  <div class="card"><div style="font-weight:700;margin-bottom:8px">📊 All 45+ Live Indicators:</div><div class="g2" id="allIndBox"></div></div>
+</div>
+
+<div id="t-2" class="tab">
+  <div class="card">
+    <div style="color:#94a3b8;font-size:12px">🔮 5-10 MIN AI FORECAST (<span id="aiSymLbl">RELIANCE.NS</span>)</div>
+    <h2 id="aiSig" style="color:#38bdf8;margin:8px 0">-</h2>
+    <div id="aiVotes" style="color:#fbbf24;font-size:13px;margin-bottom:10px">-</div>
+    <ul id="aiReasons" style="padding-left:18px;font-size:14px;line-height:1.7"></ul>
+  </div>
+</div>
+
+<div id="t-3" class="tab">
+  <div class="card">
+    <div style="font-weight:700;margin-bottom:8px">🧪 Live Backtest</div>
+    <div class="g2">
+      <div class="stat"><div class="lbl">WIN RATE</div><div class="num" id="bWr" style="color:#34d399">-</div></div>
+      <div class="stat"><div class="lbl">NET RETURN</div><div class="num" id="bNr" style="color:#38bdf8">-</div></div>
+      <div class="stat"><div class="lbl">SIGNALS</div><div class="num" id="bSig">-</div></div>
+      <div class="stat"><div class="lbl">WINS / LOSS</div><div class="num" id="bWl">-</div></div>
+    </div>
+  </div>
+</div>
+
+<div id="t-4" class="tab">
+  <div class="card">
+    <div style="font-weight:800">⚡ Execution Terminal: <span id="oSym">RELIANCE.NS</span></div>
+    <select id="tMode" onchange="toggleBroker()">
+      <option value="PAPER">🟡 PAPER TRADING MODE (Virtual ₹1,00,000)</option>
+      <option value="REAL">🔴 REAL BROKER MODE (Angel One / Upstox API)</option>
+    </select>
+    <input id="apiKeyInp" type="text" style="display:none" placeholder="Angel One / Upstox API Token टाका">
+    <div style="font-size:13px;color:#94a3b8;margin-top:8px">Live Price: <b id="oPrice" style="color:#fff">-</b></div>
+    <input id="oQty" type="number" value="1" min="1">
+    <div class="row"><button class="btn buy" onclick="trade('BUY')">BUY</button><button class="btn sell" onclick="trade('SELL')">SELL</button></div>
+  </div>
+  <div class="card"><div style="font-weight:800;margin-bottom:8px">📜 Order Book</div><div id="oBook">No orders</div></div>
+</div>
+
+<div class="nav">
+  <button class="nbtn active" onclick="go(0)"><span>🏠</span>Market</button>
+  <button class="nbtn" onclick="go(1)"><span>📈</span>Chart</button>
+  <button class="nbtn" onclick="go(2)"><span>🧠</span>5-10m AI</button>
+  <button class="nbtn" onclick="go(3)"><span>🧪</span>Backtest</button>
+  <button class="nbtn" onclick="go(4)"><span>💼</span>Trade</button>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>
