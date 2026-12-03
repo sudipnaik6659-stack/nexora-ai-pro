@@ -19,7 +19,7 @@ def get_candles(symbol, interval="5m", range_str="5d"):
                             "high": round(float(q["high"][i]), 2), "low": round(float(q["low"][i]), 2),
                             "close": round(float(q["close"][i]), 2), "volume": int(q["volume"][i] or 0)
                         })
-                mp = meta.get("regularMarketPrice")
+                mp = meta.get("regularMarketPrice") or meta.get("previousClose")
                 if candles and mp:
                     candles[-1]["close"] = round(float(mp), 2)
                 if candles: return candles
