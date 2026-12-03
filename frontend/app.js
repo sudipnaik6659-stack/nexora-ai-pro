@@ -114,4 +114,4 @@ async function trade(action) {
 }
 
 loadW(); pick("RELIANCE.NS", false); loadP();
-setInterval(() => { loadW(); pick(curSym, false); }, 8000);
+setInterval(() => { loadW(); pick(curSym, false); }, 15000);
