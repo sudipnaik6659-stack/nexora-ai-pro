@@ -12,5 +12,6 @@ def init_db():
     c.execute("SELECT COUNT(*) FROM wallet")
     if c.fetchone()[0] == 0:
         c.execute("INSERT INTO wallet (id, balance) VALUES (1, 100000.0)")
+    c.execute("CREATE TABLE IF NOT EXISTS ai_signals (id INTEGER PRIMARY KEY AUTOINCREMENT, symbol TEXT, signal TEXT, entry REAL, target REAL, sl REAL, status TEXT)")
     conn.commit()
     conn.close()
