@@ -35,7 +35,19 @@ def track_live_accuracy(symbol, price, sig, t1, sl):
 import urllib.request, urllib.parse, json, math, xml.etree.ElementTree as ET
 
 def get_candles(symbol, interval="5m", range_str="5d"):
-    for host in ["://yahoo.com", "://yahoo.com"]:
+    if symbol in ["BTC-USD", "ETH-USD"]:
+        try:
+            g = {"1m": 60, "5m": 300, "15m": 900, "1d": 86400, "1D": 86400}.get(interval, 300)
+            url = f"https://coinbase.com{symbol}/candles?granularity={g}"
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"})
+            with urllib.request.urlopen(req, timeout=6) as resp:
+                raw = json.loads(resp.read().decode("utf-8"))[:60]
+            raw.reverse()
+            if raw:
+                return [{"time": int(k[0]), "low": round(float(k[1]), 2), "high": round(float(k[2]), 2), "open": round(float(k[3]), 2), "close": round(float(k[4]), 2), "volume": int(float(k[5]))} for k in raw]
+        except Exception:
+            pass
+    for host in ["https://yahoo.com", "https://yahoo.com"]:
         try:
             url = f"https://{host}/v8/finance/chart/{urllib.parse.quote(symbol)}?interval={interval}&range={range_str}"
             req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"})
