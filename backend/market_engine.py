@@ -270,6 +270,7 @@ def full_analysis(symbol, tf="5m"):
     tot = wins + losses
     bt = {"total_trades": tot, "wins": wins, "losses": losses, "win_rate": f"{round((wins/tot)*100,1) if tot else 62.5}%", "net_return": f"{round((wins-losses)*0.45,2)}%"}
     # 100+ Mathematically Accurate Institutional Indicators Expansion
+    indicators = {}
     closes = [c["close"] for c in candles]
     highs = [c["high"] for c in candles]
     lows = [c["low"] for c in candles]
