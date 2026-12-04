@@ -1,0 +1,12 @@
+apply plugin: 'com.android.application'
+android {
+    namespace 'com.nexora.aipro'
+    compileSdk 34
+    defaultConfig {
+        applicationId "com.nexora.aipro"
+        minSdk 23
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+}
