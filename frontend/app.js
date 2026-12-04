@@ -89,20 +89,32 @@ async function pick(sym, sw = true) {
       <button onclick="trade('SELL')" style="flex:1;padding:12px;font-size:16px;font-weight:bold;background:#dc2626;color:#fff;border:none;border-radius:8px;cursor:pointer;">🔴 आत्ता विक्री (SELL)</button>
     </div>
   `;
-    document.getElementById("bWr").innerText = d.backtest.win_rate;
+    if (d.indicators && document.getElementById("allIndBox")) {
+    document.getElementById("allIndBox").innerHTML = Object.entries(d.indicators).map(e =>
+      `<div class="stat"><div class="lbl">${e.at(0)}</div><div class="num">${e.at(1)}</div></div>`
+    ).join("");
+  }
+  if (d.backtest) {
+    document.getElementById("bWr").innerText = d.backtest.win_rate || "0%";
+    document.getElementById("bNr").innerText = d.backtest.net_return || "0%";
+    document.getElementById("bSig").innerText = d.backtest.total_trades || 0;
+    document.getElementById("bWl").innerText = `${d.backtest.wins || 0}W / ${d.backtest.losses || 0}L`;
+  }
+  if (false) {
     document.getElementById("bNr").innerText = d.backtest.net_return;
     document.getElementById("bSig").innerText = d.backtest.total_trades;
     document.getElementById("bWl").innerText = `${d.backtest.wins}W / ${d.backtest.losses}L`;
     document.getElementById("allIndBox").innerHTML = Object.entries(d.indicators).map(([k, v]) =>
       `<div class="stat"><div class="lbl">${k}</div><div class="num">${v}</div></div>`
     ).join("");
-    draw(d.candles);
+    }
+  draw(d.candles);
   } catch (e) {}
 }
 
 async function loadW() {
   try {
-    const list = await (await fetch("/api/watchlist")).json();
+    const list = await (await fetch("/api/watchlist?t=" + Date.now())).json();
     document.getElementById("wList").innerHTML = list.map(i =>
       `<div class="wcard" onclick="pick('${i.symbol}', true)">
         <div><b>${i.name}</b> <span style="font-size:11px;background:#1f2937;padding:2px 6px;border-radius:4px">${i.type}</span><div style="font-size:12px;color:#94a3b8">${i.symbol}</div></div>
@@ -139,4 +151,4 @@ async function trade(action) {
 }
 
 loadW(); pick("RELIANCE.NS", false); loadP();
-let busy=false; setInterval(async () => { if(busy) return; busy=true; try { await loadW(); await pick(curSym, false); } finally { busy=false; } }, 10000);
+let busy=false; setInterval(async () => { if(busy) return; busy=true; try { await loadW(); await pick(curSym, false); } finally { busy=false; } }, 8000);
