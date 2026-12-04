@@ -59,7 +59,7 @@ def get_google_exact_price(symbol):
         pass
     return None
 
-def (get_google_exact_price(symbol) or get_nse_exact_price(symbol)):
+def get_nse_exact_price(symbol):
     if not symbol.endswith(".NS"):
         return None
     clean = symbol.replace(".NS", "")
