@@ -151,4 +151,4 @@ async function trade(action) {
 }
 
 loadW(); pick("RELIANCE.NS", false); loadP();
-let busy=false; setInterval(async () => { if(busy) return; busy=true; try { await loadW(); await pick(curSym, false); } finally { busy=false; } }, 25000);
+let busy=false; setInterval(async () => { if(busy) return; busy=true; try { await loadW(); await pick(curSym, false); } finally { busy=false; } }, 8000);
