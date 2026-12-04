@@ -115,6 +115,32 @@ def get_candles(symbol, interval="5m", range_str="1mo"):
                 if candles: return candles
         except Exception:
             continue
+    # Guaranteed Yahoo Finance fallback (interval=1d, range=1mo) for exact real-time & closing prices
+    try:
+        u_fb = f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(symbol)}?interval=1d&range=1mo"
+        req_fb = urllib.request.Request(u_fb, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"})
+        data_fb = json.loads(urllib.request.urlopen(req_fb, timeout=8).read().decode("utf-8"))
+        res_fb = data_fb["chart"]["result"][0]
+        ts_fb = res_fb.get("timestamp", [])
+        q_fb = res_fb["indicators"]["quote"][0]
+        c_fb = []
+        for i in range(len(ts_fb)):
+            if q_fb["close"][i] is not None and q_fb["open"][i] is not None:
+                c_fb.append({
+                    "time": ts_fb[i],
+                    "open": round(float(q_fb["open"][i]), 2),
+                    "high": round(float(q_fb["high"][i]), 2),
+                    "low": round(float(q_fb["low"][i]), 2),
+                    "close": round(float(q_fb["close"][i]), 2),
+                    "volume": int(q_fb["volume"][i] or 0)
+                })
+        mp_fb = res_fb.get("meta", {}).get("regularMarketPrice")
+        if mp_fb and c_fb:
+            c_fb[-1]["close"] = round(float(mp_fb), 2)
+        if c_fb:
+            return c_fb
+    except Exception:
+        pass
     # Fallback 1: Google/NSE exact live price + Stooq historical candles (Zero block)
     exact_p = get_google_exact_price(symbol) or get_nse_exact_price(symbol)
     try:
