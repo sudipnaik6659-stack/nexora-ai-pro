@@ -50,7 +50,7 @@ def get_candles(symbol, interval="5m", range_str="5d"):
     for host in ["https://query1.finance.yahoo.com", "https://query2.finance.yahoo.com"]:
         try:
             url = f"https://{host}/v8/finance/chart/{urllib.parse.quote(symbol)}?interval={interval}&range={range_str}"
-            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"})
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36", "Accept": "*/*", "Accept-Language": "en-US,en;q=0.9"})
             with urllib.request.urlopen(req, timeout=8) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
                 res = data["chart"]["result"][0]
