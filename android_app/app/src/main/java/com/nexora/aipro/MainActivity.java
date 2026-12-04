@@ -8,8 +8,8 @@ import android.webkit.WebViewClient;
 public class MainActivity extends Activity {
     private WebView wv;
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+    protected void onCreate(Bundle b) {
+        super.onCreate(b);
         wv = new WebView(this);
         WebSettings s = wv.getSettings();
         s.setJavaScriptEnabled(true);
@@ -21,7 +21,7 @@ public class MainActivity extends Activity {
     }
     @Override
     public void onBackPressed() {
-        if (wv.canGoBack()) wv.goBack();
+        if (wv != null && wv.canGoBack()) wv.goBack();
         else super.onBackPressed();
     }
 }
