@@ -38,7 +38,7 @@ def get_candles(symbol, interval="5m", range_str="5d"):
     if symbol in ["BTC-USD", "ETH-USD"]:
         try:
             g = {"1m": 60, "5m": 300, "15m": 900, "1d": 86400, "1D": 86400}.get(interval, 300)
-            url = f"https://api.exchange.://coinbase.com{symbol}/candles?granularity={g}"
+            url = f"https://api.exchange.coinbase.com/products/{symbol}/candles?granularity={g}"
             req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"})
             with urllib.request.urlopen(req, timeout=6) as resp:
                 raw = json.loads(resp.read().decode("utf-8"))[:60]
