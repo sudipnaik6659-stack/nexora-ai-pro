@@ -34,6 +34,27 @@ def track_live_accuracy(symbol, price, sig, t1, sl):
 
 import urllib.request, urllib.parse, json, math, xml.etree.ElementTree as ET
 
+import http.cookiejar
+
+def get_nse_exact_price(symbol):
+    if not symbol.endswith(".NS"):
+        return None
+    clean = symbol.replace(".NS", "")
+    try:
+        cj = http.cookiejar.CookieJar()
+        opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
+        hdrs = [("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"), ("Accept", "*/*"), ("Accept-Language", "en-US,en;q=0.9")]
+        opener.addheaders = hdrs
+        opener.open("https://www.nseindia.com", timeout=4)
+        resp = opener.open(f"https://www.nseindia.com/api/quote-equity?symbol={urllib.parse.quote(clean)}", timeout=5)
+        data = json.loads(resp.read().decode("utf-8"))
+        lp = data.get("priceInfo", {}).get("lastPrice")
+        if lp:
+            return round(float(lp), 2)
+    except Exception:
+        pass
+    return None
+
 def get_candles(symbol, interval="5m", range_str="5d"):
     if symbol in ["BTC-USD", "ETH-USD"]:
         try:
@@ -65,7 +86,7 @@ def get_candles(symbol, interval="5m", range_str="5d"):
                             "high": round(float(q["high"][i]), 2), "low": round(float(q["low"][i]), 2),
                             "close": round(float(q["close"][i]), 2), "volume": int(q["volume"][i] or 0)
                         })
-                mp = meta.get("regularMarketPrice") or meta.get("previousClose")
+                mp = get_nse_exact_price(symbol) or meta.get("regularMarketPrice") or meta.get("previousClose")
                 if candles and mp:
                     candles[-1]["close"] = round(float(mp), 2)
                 if candles: return candles
