@@ -78,7 +78,7 @@ def get_nse_exact_price(symbol):
         pass
     return None
 
-def get_candles(symbol, interval="5m", range_str="1d"):
+def get_candles(symbol, interval="5m", range_str="1mo"):
     if symbol in ["BTC-USD", "ETH-USD"]:
         try:
             g = {"1m": 60, "5m": 300, "15m": 900, "1d": 86400, "1D": 86400}.get(interval, 300)
@@ -93,7 +93,7 @@ def get_candles(symbol, interval="5m", range_str="1d"):
             pass
     for host in ["https://query1.finance.yahoo.com", "https://query2.finance.yahoo.com"]:
         try:
-            url = f"https://{host}/v8/finance/chart/{urllib.parse.quote(symbol)}?interval={interval}&range={range_str}"
+            url = f"https://{host}/v8/finance/chart/{urllib.parse.quote(symbol)}?interval={interval}&range=1mo"
             req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36", "Accept": "*/*", "Accept-Language": "en-US,en;q=0.9"})
             with urllib.request.urlopen(req, timeout=8) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
