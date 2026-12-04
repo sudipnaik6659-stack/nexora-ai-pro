@@ -1,3 +1,15 @@
+import time
+_FAST_CACHE = {}
+
+def _get_cached(key, ttl, fn):
+    now = time.time()
+    if key in _FAST_CACHE and (now - _FAST_CACHE[key][0]) < ttl:
+        return _FAST_CACHE[key][1]
+    res = fn()
+    if res:
+        _FAST_CACHE[key] = (now, res)
+    return res
+
 
 import sqlite3, os
 def track_live_accuracy(symbol, price, sig, t1, sl):
@@ -233,6 +245,9 @@ def compute_all_50(candles):
     return ind
 
 def full_analysis(symbol, tf="5m"):
+    return _get_cached(f'fa_{symbol}_{tf}', 15, lambda: _full_analysis_raw(symbol, tf))
+
+def _full_analysis_raw(symbol, tf="5m"):
     rmap = {"1m": "1d", "5m": "5d", "15m": "5d", "1d": "3mo", "1D": "3mo"}
     candles = get_candles(symbol, "1d" if tf in ("1d", "1D") else tf, rmap.get(tf, "5d")) or get_candles(symbol, "1d", "3mo")
     if not candles: return {"status": "error", "message": "डेटा लोड होत आहे..."}
