@@ -52,7 +52,7 @@ def get_google_exact_price(symbol):
             return None
         req = urllib.request.Request(f"https://www.google.com/finance/quote/{g_sym}", headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"})
         html = urllib.request.urlopen(req, timeout=5).read().decode("utf-8", errors="ignore")
-        m = re.search(r'data-last-price="([0-9.]+)"', html)
+        m = re.search(r'data-last-price="([0-9.,]+)"', html) or re.search(r'YMlKec fxKbKc[^>]*>₹?([0-9.,]+)<', html)
         if m:
             return round(float(m.group(1)), 2)
     except Exception:
@@ -135,6 +135,8 @@ def get_candles(symbol, interval="5m", range_str="5d"):
                 candles[-1]["low"] = min(candles[-1]["low"], exact_p)
             else:
                 candles = [{"time": 1700000000 + i*300, "open": exact_p, "high": exact_p, "low": exact_p, "close": exact_p, "volume": 1000} for i in range(25)]
+        if exact_p and not candles:
+            candles = [{"time": 1700000000 + i*300, "open": exact_p, "high": exact_p, "low": exact_p, "close": exact_p, "volume": 1000} for i in range(25)]
         if candles:
             return candles
     except Exception:
