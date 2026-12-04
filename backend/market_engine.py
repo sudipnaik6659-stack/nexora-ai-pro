@@ -36,7 +36,30 @@ import urllib.request, urllib.parse, json, math, xml.etree.ElementTree as ET
 
 import http.cookiejar
 
-def get_nse_exact_price(symbol):
+import re
+
+def get_google_exact_price(symbol):
+    try:
+        if symbol.endswith(".NS"):
+            g_sym = symbol.replace(".NS", ":NSE")
+        elif symbol.endswith(".BO"):
+            g_sym = symbol.replace(".BO", ":BOM")
+        elif symbol == "^NSEI":
+            g_sym = "NIFTY_50:INDEXNSE"
+        elif symbol == "^BSESN":
+            g_sym = "SENSEX:INDEXBOM"
+        else:
+            return None
+        req = urllib.request.Request(f"https://www.google.com/finance/quote/{g_sym}", headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"})
+        html = urllib.request.urlopen(req, timeout=5).read().decode("utf-8", errors="ignore")
+        m = re.search(r'data-last-price="([0-9.]+)"', html)
+        if m:
+            return round(float(m.group(1)), 2)
+    except Exception:
+        pass
+    return None
+
+def (get_google_exact_price(symbol) or get_nse_exact_price(symbol)):
     if not symbol.endswith(".NS"):
         return None
     clean = symbol.replace(".NS", "")
@@ -86,7 +109,7 @@ def get_candles(symbol, interval="5m", range_str="5d"):
                             "high": round(float(q["high"][i]), 2), "low": round(float(q["low"][i]), 2),
                             "close": round(float(q["close"][i]), 2), "volume": int(q["volume"][i] or 0)
                         })
-                mp = get_nse_exact_price(symbol) or meta.get("regularMarketPrice") or meta.get("previousClose")
+                mp = (get_google_exact_price(symbol) or get_nse_exact_price(symbol)) or meta.get("regularMarketPrice") or meta.get("previousClose")
                 if candles and mp:
                     candles[-1]["close"] = round(float(mp), 2)
                 if candles: return candles
@@ -174,7 +197,8 @@ def full_analysis(symbol, tf="5m"):
     else:
         sig, sl, t1, t2 = "WAIT / प्रतीक्षा करा 🟡", round(price - atr, 2), round(price + atr, 2), round(price + atr*1.5, 2)
     qty = max(1, int(1000 / max(abs(price - sl), 0.5)))
-    reasons = [f"🛡️ SAFETY: LOW RISK 🟢", f"🟢 ENTRY: ₹{price} | 🔴 SL: ₹{sl}", f"🎯 T1: ₹{t1} | 🚀 T2: ₹{t2}", f"📦 SAFE QTY: {qty} शेअर्स", "📰 ताज्या बातम्या (LIVE NEWS):"] + news
+    easy_action = "🟢 आत्ता खरेदी (BUY) करणे फायदेशीर ठरेल" if bull > bear else ("🔴 आत्ता विक्री (SELL) करणे योग्य राहील" if bear > bull else "🟡 सध्या घाई न करता थांबा (WAIT)")
+    reasons = [f"📢 स्पष्ट सल्ला: {easy_action}", f"🛡️ SAFETY: LOW RISK 🟢", f"🟢 ENTRY: ₹{price} | 🔴 SL: ₹{sl}", f"🎯 T1: ₹{t1} | 🚀 T2: ₹{t2}", f"📦 SAFE QTY: {qty} शेअर्स", "📰 ताज्या बातम्या (LIVE NEWS):"] + news
 
     # 5-Min & 10-Min Predictive Price Forecast (Momentum + Slope Projection)
     recent = [c["close"] for c in candles[-10:]]
