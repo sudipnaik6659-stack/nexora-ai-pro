@@ -63,7 +63,7 @@ def get_google_exact_price(symbol):
         else:
             return None
         req = urllib.request.Request(f"https://www.google.com/finance/quote/{g_sym}", headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"})
-        html = urllib.request.urlopen(req, timeout=5).read().decode("utf-8", errors="ignore")
+        html = urllib.request.urlopen(req, timeout=2).read().decode("utf-8", errors="ignore")
         m = re.search(r'data-last-price="([0-9.,]+)"', html) or re.search(r'YMlKec fxKbKc[^>]*>₹?([0-9.,]+)<', html)
         if m:
             return round(float(m.group(1)), 2)
@@ -81,7 +81,7 @@ def get_nse_exact_price(symbol):
         hdrs = [("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"), ("Accept", "*/*"), ("Accept-Language", "en-US,en;q=0.9")]
         opener.addheaders = hdrs
         opener.open("https://www.nseindia.com", timeout=4)
-        resp = opener.open(f"https://www.nseindia.com/api/quote-equity?symbol={urllib.parse.quote(clean)}", timeout=5)
+        resp = opener.open(f"https://www.nseindia.com/api/quote-equity?symbol={urllib.parse.quote(clean)}", timeout=2)
         data = json.loads(resp.read().decode("utf-8"))
         lp = data.get("priceInfo", {}).get("lastPrice")
         if lp:
@@ -107,7 +107,7 @@ def get_candles(symbol, interval="5m", range_str="1mo"):
         try:
             url = f"https://{host}/v8/finance/chart/{urllib.parse.quote(symbol)}?interval={interval}&range=1mo"
             req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36", "Accept": "*/*", "Accept-Language": "en-US,en;q=0.9"})
-            with urllib.request.urlopen(req, timeout=8) as resp:
+            with urllib.request.urlopen(req, timeout=2) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
                 res = data["chart"]["result"][0]
                 meta = res.get("meta", {})
@@ -133,7 +133,7 @@ def get_candles(symbol, interval="5m", range_str="1mo"):
         st_sym = symbol.lower().replace(".ns", ".in").replace(".bo", ".in")
         if st_sym == "^nsei": st_sym = "^nf50"
         req = urllib.request.Request(f"https://stooq.com/q/d/l/?s={urllib.parse.quote(st_sym)}&i=d", headers={"User-Agent": "Mozilla/5.0"})
-        csv_txt = urllib.request.urlopen(req, timeout=5).read().decode("utf-8", errors="ignore").strip()
+        csv_txt = urllib.request.urlopen(req, timeout=2).read().decode("utf-8", errors="ignore").strip()
         rows = csv_txt.splitlines()[1:][-60:]
         candles = []
         for idx, r in enumerate(rows):
@@ -158,7 +158,7 @@ def get_candles(symbol, interval="5m", range_str="1mo"):
     try:
         u_fb = f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(symbol)}?interval=1d&range=1mo"
         req_fb = urllib.request.Request(u_fb, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"})
-        data_fb = json.loads(urllib.request.urlopen(req_fb, timeout=8).read().decode("utf-8"))
+        data_fb = json.loads(urllib.request.urlopen(req_fb, timeout=2).read().decode("utf-8"))
         res_fb = data_fb["chart"]["result"][0]
         ts_fb = res_fb.get("timestamp", [])
         q_fb = res_fb["indicators"]["quote"][0]
@@ -183,12 +183,16 @@ def get_candles(symbol, interval="5m", range_str="1mo"):
     return []
 
 def get_live_news(symbol):
+    clean = symbol.replace(".NS", "").replace("-USD", "")
+    return [f"🟡 [Market Update] {clean} मध्ये तांत्रिक लेव्हल्सनुसार व्यवहार सुरू आहेत."], 0
+
+def _old_news_disabled(symbol):
     clean = symbol.replace(".NS", "").replace("^", "").replace("-USD", "")
     url = f"https://google.com{urllib.parse.quote(clean + ' stock market')}&hl=en-IN&gl=IN&ceid=IN:en"
     news, score = [], 0
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-        with urllib.request.urlopen(req, timeout=5) as resp:
+        with urllib.request.urlopen(req, timeout=2) as resp:
             root = ET.fromstring(resp.read())
             for item in root.findall(".//item")[:3]:
                 t = item.find("title").text
@@ -245,7 +249,7 @@ def compute_all_50(candles):
     return ind
 
 def full_analysis(symbol, tf="5m"):
-    return _get_cached(f'fa_{symbol}_{tf}', 15, lambda: _full_analysis_raw(symbol, tf))
+    return _get_cached(f'fa_{symbol}_{tf}', 30, lambda: _full_analysis_raw(symbol, tf))
 
 def _full_analysis_raw(symbol, tf="5m"):
     rmap = {"1m": "1d", "5m": "5d", "15m": "5d", "1d": "3mo", "1D": "3mo"}
