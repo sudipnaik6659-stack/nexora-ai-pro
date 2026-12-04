@@ -301,14 +301,14 @@ def full_analysis(symbol, tf="5m"):
         return round(100 - (100 / (1 + rs)), 2)
 
     # Add Moving Averages (EMA & SMA across 20 timeframes = 40 indicators)
-    for p_len in:
+    for p_len in (5, 8, 10, 12, 13, 15, 20, 21, 25, 30, 34, 40, 50, 55, 60, 75, 89, 100, 144, 150, 200, 233):
         indicators[f"EMA_{p_len}"] = _ema(closes, p_len)
         indicators[f"SMA_{p_len}"] = _sma(closes, p_len)
 
     # Add Multi-Period Oscillators & Momentum (30+ indicators)
-    for r_len in:
+    for r_len in (5, 7, 9, 10, 12, 14, 18, 21, 25, 28):
         indicators[f"RSI_{r_len}"] = _rsi(closes, r_len)
-    for m_len in:
+    for m_len in (3, 5, 7, 10, 12, 14, 20, 21, 30, 50):
         ref = closes[-m_len-1] if len(closes) > m_len else closes[0]
         indicators[f"MOM_{m_len}"] = round(last_c - ref, 2)
         indicators[f"ROC_{m_len}%"] = round(((last_c - ref) / ref) * 100, 2) if ref else 0.0
