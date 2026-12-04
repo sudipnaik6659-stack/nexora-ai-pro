@@ -78,7 +78,7 @@ def get_nse_exact_price(symbol):
         pass
     return None
 
-def get_candles(symbol, interval="5m", range_str="5d"):
+def get_candles(symbol, interval="5m", range_str="1d"):
     if symbol in ["BTC-USD", "ETH-USD"]:
         try:
             g = {"1m": 60, "5m": 300, "15m": 900, "1d": 86400, "1D": 86400}.get(interval, 300)

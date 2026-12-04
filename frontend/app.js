@@ -64,6 +64,31 @@ async function pick(sym, sw = true) {
     document.getElementById("aiSig").innerText = d.ai.signal;
     document.getElementById("aiVotes").innerText = `Conf: ${d.ai.confidence} | ${d.ai.votes}`;
     document.getElementById("aiReasons").innerHTML = d.ai.reasons.map(r => `<li>${r}</li>`).join("");
+  let easyBox = document.getElementById("easyDecisionBox");
+  if (!easyBox) {
+    easyBox = document.createElement("div");
+    easyBox.id = "easyDecisionBox";
+    easyBox.style = "margin:12px 0;padding:14px;border-radius:12px;border:2px solid #334155;background:#0f172a;text-align:center;";
+    const anchor = document.getElementById("aiReasons").parentElement;
+    anchor.parentElement.insertBefore(easyBox, anchor);
+  }
+  const sig = (d.ai.signal || "").toUpperCase();
+  const isBuy = sig.includes("BUY");
+  const isSell = sig.includes("SELL");
+  const boxColor = isBuy ? "#16a34a" : (isSell ? "#dc2626" : "#d97706");
+  const mainTitle = isBuy ? "🟢 आत्ता खरेदी करणे फायदेशीर (BUY)" : (isSell ? "🔴 आत्ता विक्री करणे योग्य (SELL)" : "🟡 सध्या थांबा / वाट पहा (WAIT)");
+  easyBox.style.borderColor = boxColor;
+  easyBox.innerHTML = `
+    <div style="font-size:18px;font-weight:800;color:${boxColor};margin-bottom:6px;">${mainTitle}</div>
+    <div style="font-size:14px;color:#e2e8f0;margin-bottom:10px;">
+      सध्याचा भाव: <b>₹${d.price}</b> | खरेदी भाव: <b>₹${d.ai.entry}</b><br>
+      नफा टार्गेट: <b style="color:#4ade80;">₹${d.ai.target1} / ₹${d.ai.target2}</b> | स्टॉप-लॉस: <b style="color:#f87171;">₹${d.ai.sl}</b>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;">
+      <button onclick="trade('BUY')" style="flex:1;padding:12px;font-size:16px;font-weight:bold;background:#16a34a;color:#fff;border:none;border-radius:8px;cursor:pointer;">🟢 आत्ता खरेदी (BUY)</button>
+      <button onclick="trade('SELL')" style="flex:1;padding:12px;font-size:16px;font-weight:bold;background:#dc2626;color:#fff;border:none;border-radius:8px;cursor:pointer;">🔴 आत्ता विक्री (SELL)</button>
+    </div>
+  `;
     document.getElementById("bWr").innerText = d.backtest.win_rate;
     document.getElementById("bNr").innerText = d.backtest.net_return;
     document.getElementById("bSig").innerText = d.backtest.total_trades;
